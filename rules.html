@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="js/common.js"></script>
+  <script src="js/rules.js" defer></script>
+  <title>Service Rules — Maintenance Tracker</title>
+</head>
+<body>
+  <div id="nav"></div>
+  <div class="container">
+    <h1>Service Rules</h1>
+    <p class="muted">Each service is due after the given miles and/or months, whichever comes first. Rows marked <b>placeholder</b> are guesses — replace them with the real thresholds. Leave a field blank if that service has no interval of that kind.</p>
+    <table class="table" id="rulesTable">
+      <thead><tr><th>Service</th><th>Every (miles)</th><th>Every (months)</th><th>Soon within (mi)</th><th>Soon within (days)</th><th>Resets timer</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <h3>Add a service</h3>
+    <form id="addRule" class="inline-form">
+      <input name="name" placeholder="Service name" required />
+      <input name="interval_miles" type="number" placeholder="Miles" style="width:100px" />
+      <input name="interval_months" type="number" placeholder="Months" style="width:100px" />
+      <button>Add</button>
+    </form>
+  </div>
+</body>
+</html>

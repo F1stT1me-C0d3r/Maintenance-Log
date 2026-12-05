@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="js/common.js"></script>
+  <script src="js/vehicles.js" defer></script>
+  <title>Vehicles — Maintenance Tracker</title>
+</head>
+<body>
+  <div id="nav"></div>
+  <div class="container">
+    <h1>Vehicles</h1>
+    <h3>Add a vehicle</h3>
+    <form id="addVehicle" class="grid-form">
+      <input name="make" placeholder="Make" required />
+      <input name="model" placeholder="Model" required />
+      <input name="year" type="number" placeholder="Year" required />
+      <input name="plate" placeholder="Plate #" required />
+      <input name="current_mileage" type="number" placeholder="Current mileage" />
+      <input name="image_url" placeholder="Photo URL (optional)" />
+      <label>Tires installed <input name="tire_installed_on" type="date" /></label>
+      <label>Battery installed <input name="battery_installed_on" type="date" /></label>
+      <button>Add vehicle</button>
+    </form>
+    <table class="table" id="vehiclesTable">
+      <thead><tr><th>Vehicle</th><th>Plate</th><th>Mileage</th><th>Tires installed</th><th>Battery installed</th><th>Active</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</body>
+</html>

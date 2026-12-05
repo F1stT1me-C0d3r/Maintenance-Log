@@ -46,6 +46,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 <input type="text" id="loggedBy" name="loggedBy" placeholder="Your name" />
             </div>
             <div style="margin-top:8px;">
+                <label>Mileage at service:</label>
+                <input type="number" id="entryMileage" name="entryMileage" min="0" step="1" placeholder="Odometer reading" required />
+            </div>
+            <div style="margin-top:8px;">
                 <label>Date:</label>
                 <input type="date" id="entryDate" name="entryDate" />
             </div>
@@ -98,6 +102,7 @@ document.addEventListener('DOMContentLoaded', () => {
             plate: modal.dataset.entryPlate,
             imageUrl: modal.dataset.entryImage,
             loggedBy: (modal.querySelector('#loggedBy') || {}).value?.trim() || '',
+            mileage: parseInt(modal.querySelector('#entryMileage')?.value, 10) || null,
             items,
             total: (modal.querySelector('#totalCost') || {}).textContent || '$0.00',
             date: (() => { const v = modal.querySelector('#entryDate')?.value; return v ? new Date(v + 'T00:00:00').toLocaleDateString() : new Date().toLocaleDateString(); })()
@@ -107,7 +112,7 @@ document.addEventListener('DOMContentLoaded', () => {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(entry)
-          });
+          }).then(() => setTimeout(() => location.reload(), 1200));
 
           notification.style.display = 'block';
           setTimeout(() => { notification.style.display = 'none'; }, 3000);
@@ -154,30 +159,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let carData = { make: []};
 
-  // Fetch the car data from the JSON file
-  fetch('vehicles.json')
+  // Vehicles come from the database (seeded once from vehicles.json).
+  fetch('/api/vehicles?status=0')
     .then(response => response.json())
-    .then(data => {
-      // data.make is an array with one object at index [0].
-      // That object's keys are the make names (e.g. "Toyota", "Kia").
-      // Object.entries() converts it into an array of [key, value] pairs:
-      // e.g. [ ["Toyota", [...]], ["Kia", [...]], ... ]
-
-      const make = Object.entries(data.make[0]).map(([makeName, [entry]]) => ({
-        // makeName  — the make string pulled from the key, e.g. "Toyota"
-        // [entry]   — destructures the single-item array each make holds,
-        //             giving us the object with { id, models }
-        make: makeName,
-
-        // entry.models is an array of vehicle objects.
-        // We map over it to keep only name and year, discarding color/(imageUrl-added back in).
-        models: entry.models.map(m => ({ name: m.name, year: m.year, imageUrl: m.imageUrl, plate: m.plateNumber })),
-      }));
-
-      // Store the shaped array on carData.make so the rest of the app can use it.
-      carData.make = make;
+    .then(rows => {
+      const byMake = new Map();
+      rows.forEach(v => {
+        if (!byMake.has(v.make)) byMake.set(v.make, []);
+        byMake.get(v.make).push({ name: v.model, year: v.year, imageUrl: v.image_url, plate: v.plate, mileage: v.current_mileage });
+      });
+      carData.make = [...byMake.entries()].map(([make, models]) => ({ make, models }));
       displayVehicles();
-      console.log('Car data loaded:', carData.make);
+      // Deep link from the fleet page: log.html?plate=XXX opens the modal for that vehicle.
+      const plate = new URLSearchParams(location.search).get('plate');
+      if (plate) {
+        const btn = resultsList.querySelector(`.update-button[data-plate="${CSS.escape(plate)}"]`);
+        if (btn) btn.click();
+      }
     })
     .catch(error => console.error('Error fetching vehicle data:', error));
 
@@ -189,7 +187,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            window.scrollBy({ top: window.innerHeight * 0.8, behavior: 'smooth' });
 
             resultsList.innerHTML = ''; // Clear previous results before displaying new ones
             data.forEach(makeEntry => {
@@ -202,7 +199,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <li class="vehicle-item">
                         <img src="${model.imageUrl}" class="vehicle-image" />
                         <p>${makeEntry.make} ${model.name} (${model.year}) - License Plate # ${model.plate}</p>
-                         <button class="update-button" data-make="${makeEntry.make}" data-model="${model.name}" data-year="${model.year}" data-plate="${model.plate}" data-image="${model.imageUrl}">Update</button>
+                         <button class="update-button" data-make="${makeEntry.make}" data-model="${model.name}" data-year="${model.year}" data-plate="${model.plate}" data-image="${model.imageUrl}" data-mileage="${model.mileage ?? ''}">Update</button>
                     </li>`);
                 });
             });
@@ -236,7 +233,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     resultsList.addEventListener('click', (e) => {
         if (!e.target.classList.contains('update-button')) return;
-        const { make, model, year, plate, image } = e.target.dataset;
+        const { make, model, year, plate, image, mileage } = e.target.dataset;
+        const mileageInput = document.getElementById('entryMileage');
+        if (mileageInput) { mileageInput.value = mileage || ''; mileageInput.min = mileage || 0; }
         document.getElementById('modalTitle').textContent =
             `${make} ${model} (${year}) — Plate # ${plate}`;
         document.getElementById('maintenanceType').value = '';

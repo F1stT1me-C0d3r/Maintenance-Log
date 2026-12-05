@@ -70,6 +70,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           <div class="expand-entry-header">
             <input type="checkbox" class="entry-checkbox" data-index="${i}" />
             <span class="expand-date">Date: ${entry.date}</span>
+            ${entry.mileage ? `<span class="expand-logged-by">Mileage: ${Number(entry.mileage).toLocaleString()} mi</span>` : ''}
             ${entry.loggedBy ? `<span class="expand-logged-by">Logged by: ${entry.loggedBy}</span>` : ''}
             <span class="expand-total">Entry Total: ${entry.total}</span>
           </div>
@@ -148,6 +149,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         return [
           `  [${n + 1}] ${entry.make} ${entry.model} (${entry.year}) — Plate # ${entry.plate}`,
           `      Date: ${entry.date}`,
+          entry.mileage ? `      Mileage: ${Number(entry.mileage).toLocaleString()} mi` : null,
           entry.loggedBy ? `      Logged by: ${entry.loggedBy}` : null,
           `      Items:\n${itemLines}`,
           entry.discountTotal ? `      Discount: -$${parseFloat(entry.discountTotal).toFixed(2)}` : null,

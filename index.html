@@ -5,28 +5,42 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#000000" />
-  <script>
-    if ('serviceWorker' in navigator)
-      navigator.serviceWorker.register('/sw.js');
-  </script>
+  <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');</script>
   <link rel="stylesheet" href="style.css" />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=menu" />
-  <script src="script.js" defer></script>
-  <title>Vehicle Maintenance Tracker</title>
+  <script src="js/common.js"></script>
+  <script src="js/fleet.js" defer></script>
+  <title>Fleet Status — Maintenance Tracker</title>
 </head>
 <body>
-  <nav class="navbar">
-    <ul>      
-      <li><a href="entries.html"><span class="material-symbols-outlined">menu</span></a></li>
-    </ul>
-  </nav>
+  <div id="nav"></div>
   <div class="container">
-    <h1>Vehicle Maintenance Tracker</h1>
-    <div class="input-section">
-      <input type="text" id="maintenanceMessage" placeholder="Make, Model, Year, Plate #" />
+    <h1>Fleet Status</h1>
+    <div class="toolbar">
+      <input type="text" id="search" placeholder="Make, model, year, plate #" />
+      <select id="sort">
+        <option value="urgency">Most overdue first</option>
+        <option value="name">Make / model</option>
+        <option value="mileage">Highest mileage</option>
+      </select>
     </div>
-
-    <ul id="resultsList"></ul>
+    <p id="summary" class="summary"></p>
+    <ul id="fleetList"><li class="loading">Loading...</li></ul>
   </div>
+
+  <dialog id="mileageModal">
+    <form id="mileageForm" method="dialog" class="modal-content">
+      <h3 id="mileageTitle"></h3>
+      <label>Odometer reading (miles)</label>
+      <input type="number" id="mileageValue" min="0" step="1" required />
+      <label>Logged by</label>
+      <input type="text" id="mileageBy" placeholder="Your name" />
+      <label>Note (optional)</label>
+      <input type="text" id="mileageNote" placeholder="After trip, at wash, etc." />
+      <div class="modal-buttons">
+        <button type="submit">Save reading</button>
+        <button type="button" id="mileageCancel">Cancel</button>
+      </div>
+    </form>
+  </dialog>
 </body>
 </html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#000000" />
+  <script>
+    if ('serviceWorker' in navigator)
+      navigator.serviceWorker.register('/sw.js');
+  </script>
+  <link rel="stylesheet" href="style.css" />
+  <script src="js/common.js"></script>
+  <script src="script.js" defer></script>
+  <title>Log Service — Maintenance Tracker</title>
+</head>
+<body>
+  <div id="nav"></div>
+  <script>document.getElementById("nav").innerHTML = MT.nav("log.html");</script>
+  <div class="container">
+    <h1>Log Service</h1>
+    <div class="input-section">
+      <input type="text" id="maintenanceMessage" placeholder="Make, Model, Year, Plate #" />
+    </div>
+
+    <ul id="resultsList"></ul>
+  </div>
+</body>
+</html>

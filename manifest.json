@@ -1,7 +1,7 @@
 {
-  "name": "Vehicle Maintenance Tracker",
+  "name": "AGOGO Maintenance Tracker",
   "short_name": "Maintenance",
-  "start_url": "/index.html",
+  "start_url": "/",
   "display": "standalone",
   "background_color": "#000000",
   "theme_color": "#000000",
