@@ -73,6 +73,7 @@ async function init() {
 
   await seedVehicles();
   await seedRules();
+  await applyConfirmedRules();
 }
 
 // Import vehicles.json once. After this the database is the source of truth.
@@ -124,6 +125,35 @@ async function seedRules() {
     );
   }
   console.log('Seeded placeholder service rules');
+}
+
+// Confirmed thresholds from the "Typical Vehicle Service Schedule" document (Dec 2026).
+// Applied on every start, but only to rules that are still placeholders, so edits made
+// on the Service rules page are never overwritten. Oil change uses 5,000 mi as the
+// midpoint of the document's 3,000–6,000 range.
+const CONFIRMED_RULES = [
+  // name, miles, months, resets, sort_order
+  ['Oil & Filter Change',              5000,  6,    'none', 10],
+  ['Tire Rotation / Balance',          10000, null, 'none', 20],
+  ['Tire Alignment',                   10000, null, 'none', 30],
+  ['Full-Service Inspection',          12000, 12,   'none', 35],
+  ['Major Service (30k / 60k / 90k)',  30000, null, 'none', 36],
+];
+
+async function applyConfirmedRules() {
+  for (const [name, miles, months, resets, order] of CONFIRMED_RULES) {
+    await pool.query(
+      `INSERT INTO service_rules (name, interval_miles, interval_months, resets, placeholder, sort_order)
+       VALUES ($1,$2,$3,$4,FALSE,$5)
+       ON CONFLICT (name) DO UPDATE SET
+         interval_miles  = EXCLUDED.interval_miles,
+         interval_months = EXCLUDED.interval_months,
+         placeholder     = FALSE,
+         sort_order      = EXCLUDED.sort_order
+       WHERE service_rules.placeholder = TRUE`,
+      [name, miles, months, resets, order]
+    );
+  }
 }
 
 // ---------------------------------------------------------------------------
