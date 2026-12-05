@@ -23,3 +23,11 @@ On first start the server creates the tables, imports `vehicles.json` once, and 
 
 ## API
 `GET /api/vehicles` (with status) · `GET /api/vehicles/:id` · `POST /api/vehicles` · `PATCH /api/vehicles/:id` · `POST /api/vehicles/:id/mileage` · `DELETE /api/mileage/:id` · `GET|POST /api/rules`, `PUT|DELETE /api/rules/:id` · `POST /api/vehicles/:id/baseline` · `DELETE /api/baselines/:id` · `GET|POST|PUT /api/log` (unchanged).
+
+## Screenshots while redesigning
+```
+npm install                     # installs playwright as a dev dependency
+npx playwright install chromium # once
+node server.js &                # or your Railway/local DATABASE_URL
+npm run screenshots             # writes shots/*.png (desktop + mobile) and lists console errors
+```
